@@ -249,6 +249,92 @@ The FastAPI application defines a JSON log formatter and sends log output to sta
 - `.github/workflows/ci.yml`
 - `k8s.yaml`
 - `requirements.txt`
+## Stage 4 – Monitoring, Model Retraining and Final Prediction
+
+### 8.1 Data drift monitoring using PSI
+
+The PSI calculation is implemented in `src/monitoring/psi.py`.
+
+The implemented operations are:
+
+- Compare cleaned `train.csv` and `later.csv`.
+- Calculate Population Stability Index (PSI) using 10 bins for all six numeric features.
+- Measure changes in feature distributions between the training and later datasets.
+- Identify `panel_area_m2` as the most drifted feature with a PSI of **5.5155**.
+
+### 8.2 Area-wise model evaluation
+
+The evaluation logic is implemented in `src/model/evaluate_v1.py`.
+
+The evaluation process:
+
+1. Load the trained v1 Gradient Boosting model.
+2. Evaluate the model on `later.csv`.
+3. Calculate Mean Absolute Error (MAE) separately for each value of `area`.
+4. Compare prediction errors across Industrial, New Colony and Old City.
+5. Identify New Colony as the worst-served group.
+
+The recorded area-wise MAE results are:
+
+| **Area** | **MAE** |
+|---|---:|
+| Industrial | 7.4989 |
+| New Colony | **20.9734** |
+| Old City | 7.1265 |
+
+New Colony recorded the highest MAE of 20.9734, indicating comparatively higher prediction errors in this area.
+
+### 8.3 Model retraining
+
+The retraining logic is implemented in `src/model/retrain.py`.
+
+The retraining process:
+
+1. Sort `later.csv` chronologically by date.
+2. Split the dataset into 70% training data (210 rows) and 30% testing data (90 rows).
+3. Combine the first 70% of `later.csv` with cleaned `train.csv`, resulting in 1,210 training rows.
+4. Train the updated v2 model using the combined dataset.
+5. Evaluate v1 and v2 on the remaining 30% of `later.csv`.
+6. Compare both models using MAE.
+
+### 8.4 Model comparison and promotion
+
+The recorded model evaluation results are:
+
+| **Model** | **MAE** |
+|---|---:|
+| v1 – Gradient Boosting | 13.7095 |
+| v2 – Retrained Model | **5.2443** |
+
+The client's promotion rule requires v2 to achieve at least a 5% reduction in MAE compared to v1.
+
+- v2 achieved approximately **61.75% reduction in MAE**.
+- The promotion condition was satisfied.
+- v2 was registered as model version 2 in MLflow.
+- The `champion` alias was updated to version 2.
+
+### 8.5 Final holdout prediction
+
+The final prediction uses the promoted `champion` model on `data/holdout_features.csv`.
+
+The required prediction output is:
+
+`predictions/holdout_predictions.csv`
+
+The output must contain exactly two columns:
+
+- `record_id`
+- `prediction`
+
+The model predicts daily solar energy production (`energy_kwh`) for the September 2026 holdout dataset.
+
+### Stage 4 files
+
+- `src/monitoring/psi.py`
+- `src/model/evaluate_v1.py`
+- `src/model/retrain.py`
+- `mlflow.db`
+- `predictions/holdout_predictions.csv`
 
 
 
