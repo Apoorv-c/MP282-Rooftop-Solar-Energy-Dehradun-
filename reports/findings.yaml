@@ -1,0 +1,62 @@
+group_id: "G058"
+problem_id: "MP282"
+
+data_issues:
+  leaking_column:
+    present: true
+    column: "meter_reading_kwh"
+
+  unit_mixup:
+    present: true
+    column: "sunshine_hours"
+    group_value: "Industrial"
+    factor: 60
+
+  sentinel_value:
+    present: true
+    column: "cloud_cover_pct"
+    value: -1
+    count: 56
+
+  duplicate_rows:
+    present: false
+    count: null
+
+  stuck_sensor:
+    present: false
+    column: null
+    start_date: null
+    end_date: null
+
+  target_typos:
+    present: false
+    count: null
+
+  spelling_variants:
+    present: true
+    column: "roof_type"
+    true_levels: 3
+
+tracking:
+  experiment_name: "MP282_Solar_Energy"
+  best_run_id: "66fb8b8bed9b41d4afb5ce756ba0d459"
+  registered_model_name: "MP282_Solar_Energy_Model"
+  champion_version: 2
+
+monitoring:
+  psi:
+    panel_area_m2: 5.5155
+    sunshine_hours: 0.0258
+    temp_c: 0.0321
+    dust_days: 0.0071
+    panel_age_yr: 0.0127
+    cloud_cover_pct: 0.0189
+  most_drifted_feature: "panel_area_m2"
+  mae_by_group:
+    'Old City': 7.1265
+    'New Colony': 20.9734
+    'Industrial': 7.4989
+  worst_served_group: "New Colony"
+  mae_v1_on_check: 13.7095
+  mae_v2_on_check: 5.2443
+  decision: "promoted"

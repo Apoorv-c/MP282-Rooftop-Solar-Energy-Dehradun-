@@ -131,7 +131,7 @@ When July–August data (`later.csv`) arrived, the pipeline checked for drift an
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/<your-username>/MP282-Rooftop-Solar-Energy-Dehradun.git
+git clone https://github.com/Apoorv-c/MP282-Rooftop-Solar-Energy-Dehradun-.git
 cd MP282-Rooftop-Solar-Energy-Dehradun
 ```
 
@@ -225,10 +225,14 @@ MP282-Rooftop-Solar-Energy-Dehradun/
 │
 ├── params.yaml                   # Seed, split, model hyper-parameters
 ├── findings.yaml                 # Data findings, tracking and monitoring results
+├── reports/
+│   └── findings.yaml             # Same form at the path the marking tool reads
 ├── mlflow.db                     # MLflow tracking + registry (SQLite)
 ├── export_model.py               # Registry champion -> models/model.joblib
 ├── Dockerfile                    # python:3.12-slim image
-├── k8s.yaml                      # Deployment + Service
+├── k8s/
+│   ├── deployment.yaml           # Deployment: 3 replicas, readiness + liveness probes
+│   └── service.yaml              # ClusterIP Service, port 80 -> 8000
 ├── requirements.txt              # Python dependencies
 ├── .github/workflows/ci.yml      # GitHub Actions: install + pytest
 ├── PROBLEM.md · GROUP.md · STUDENT_HANDBOOK.md
@@ -268,7 +272,7 @@ docker run -p 8000:8000 mp282-api:1.0
 
 ### ☸️ Kubernetes
 ```bash
-kubectl apply -f k8s.yaml
+kubectl apply -f k8s/
 ```
 
 | Setting | Value |
